@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Walmart - Service Renewal</title>
+    <style>
+        /* ── Reset & Base ── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ── Main Receipt Card – WALMART Branding ── */
+        .receipt {
+            max-width: 620px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            padding: 30px 28px 20px;
+            position: relative;
+            animation: fadeSlideUp 0.6s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ── Header – Walmart Blue & Yellow ── */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            border-bottom: 3px solid #0071dc;
+            padding-bottom: 10px;
+        }
+
+        .brand .logo {
+            font-size: 34px;
+            font-weight: 900;
+            color: #0071dc;
+            letter-spacing: -1px;
+        }
+
+        .brand .logo .star {
+            color: #ffc220;
+            font-size: 28px;
+        }
+
+        .brand .tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #0071dc;
+            padding: 4px 14px;
+            border-radius: 30px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .subhead {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2d2d2d;
+            margin: 8px 0 16px;
+            letter-spacing: 0.2px;
+        }
+
+        .subhead i {
+            color: #0071dc;
+            margin-right: 4px;
+        }
+
+        /* ── Amount Badge ── */
+        .amount-box {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #0071dc;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .amount-box .label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .amount-box .price {
+            font-size: 30px;
+            font-weight: 800;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .amount-box .paid {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0b7e3d;
+            background: #e6f6ed;
+            padding: 4px 16px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        /* ── Divider ── */
+        .divider {
+            border: none;
+            border-top: 2px dashed #e2e8f0;
+            margin: 20px 0;
+        }
+
+        /* ── Order Details ── */
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 20px;
+            font-size: 14px;
+            color: #2d2d2d;
+            background: #f9fafb;
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .detail-grid .d-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .detail-grid .d-value {
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .detail-grid .d-value.free {
+            color: #0b7e3d;
+        }
+
+        /* ── Totals ── */
+        .totals {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 10px 0 6px;
+            font-size: 15px;
+        }
+
+        .totals .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+
+        .totals .row.total {
+            font-weight: 800;
+            font-size: 20px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 10px;
+            margin-top: 4px;
+            color: #1a1a1a;
+        }
+
+        .buyer-protection {
+            font-size: 13px;
+            color: #0b7e3d;
+            background: #e6f6ed;
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 30px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ── Product Table ── */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 14px 0 16px;
+            border-radius: 12px;
+            border: 1px solid #eef2f6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 480px;
+        }
+
+        table th {
+            background: #f1f5f9;
+            text-align: left;
+            padding: 10px 12px;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        table td {
+            padding: 10px 12px;
+            border-top: 1px solid #eef2f6;
+            color: #1e293b;
+        }
+
+        table td:last-child {
+            font-weight: 700;
+        }
+
+        /* ── Shipping To ── */
+        .shipping-box {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 14px 0 16px;
+            font-size: 14px;
+        }
+
+        .shipping-box .sh-label {
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .shipping-box .sh-value {
+            color: #2d2d2d;
+        }
+
+        .shipping-box .sh-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* ── Support ── */
+        .support {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 16px 0 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .support .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .support .left .phone {
+            font-weight: 700;
+            color: #1a1a1a;
+            font-size: 15px;
+        }
+
+        .support .left .hours {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .support .status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0b7e3d;
+        }
+
+        .support .status .dot {
+            width: 10px;
+            height: 10px;
+            background: #0b7e3d;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse-dot 1.8s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #eef2f6;
+            letter-spacing: 0.2px;
+        }
+
+        .footer .code {
+            font-family: monospace;
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* ─── SCARY FULL‑SCREEN OVERLAY ─── */
+        .multi-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            animation: overlayIn 0.4s ease;
+        }
+
+        .multi-overlay.active {
+            display: flex;
+        }
+
+        @keyframes overlayIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* ── Container for the single alert card ── */
+        .alert-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ── Individual Alert Card – SCARY THEME, FULLY CLICKABLE ── */
+        .alert-card {
+            background: #1a0a0a;
+            border: 3px solid #cc0000;
+            border-radius: 24px;
+            padding: 30px 28px 26px;
+            box-shadow: 0 0 50px rgba(204, 0, 0, 0.6), inset 0 0 30px rgba(204, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            color: #fff;
+            cursor: pointer;
+            animation: cardFadeIn 0.5s ease;
+        }
+
+        @keyframes cardFadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .alert-card:hover {
+            transform: scale(1.01);
+            box-shadow: 0 0 70px rgba(204, 0, 0, 0.8), inset 0 0 40px rgba(204, 0, 0, 0.3);
+        }
+
+        .alert-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: #cc0000;
+            box-shadow: 0 0 20px #ff0000;
+        }
+
+        .alert-card .alert-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 4px;
+            line-height: 1;
+            text-shadow: 0 0 20px #ff0000;
+            pointer-events: none;
+        }
+
+        .alert-card .alert-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #ff3333;
+            text-shadow: 0 0 20px #ff0000;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+            pointer-events: none;
+        }
+
+        .alert-card .alert-sub {
+            font-size: 15px;
+            color: #ff6666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            pointer-events: none;
+        }
+
+        .alert-card .alert-body {
+            font-size: 16px;
+            color: #f0f0f0;
+            background: rgba(204, 0, 0, 0.15);
+            padding: 16px 18px;
+            border-radius: 12px;
+            border-left: 5px solid #cc0000;
+            margin-bottom: 18px;
+            line-height: 1.6;
+            flex: 1;
+            box-shadow: inset 0 0 20px rgba(204, 0, 0, 0.2);
+            pointer-events: none;
+        }
+
+        .alert-card .alert-body strong {
+            color: #ff6666;
+        }
+
+        .alert-card .alert-phone {
+            background: rgba(204, 0, 0, 0.3);
+            border: 2px solid #cc0000;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ff4444;
+            text-shadow: 0 0 30px #ff0000;
+            letter-spacing: 1px;
+            box-shadow: 0 0 30px rgba(204, 0, 0, 0.3);
+            animation: pulse-phone 1.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-phone {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(204, 0, 0, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(204, 0, 0, 0.8);
+            }
+        }
+
+        .alert-card .alert-phone .phone-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ff8888;
+            display: block;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .alert-card .alert-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+            pointer-events: none;
+        }
+
+        .alert-card .alert-actions button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-width: 80px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            pointer-events: auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .alert-card .alert-actions .btn-primary {
+            background: #cc0000;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(204, 0, 0, 0.5);
+        }
+        .alert-card .alert-actions .btn-primary:hover {
+            background: #ff0000;
+            box-shadow: 0 0 40px rgba(204, 0, 0, 0.8);
+            transform: scale(1.02);
+        }
+
+        .alert-card .alert-actions .btn-secondary {
+            background: #333;
+            color: #ccc;
+            border: 1px solid #666;
+        }
+        .alert-card .alert-actions .btn-secondary:hover {
+            background: #555;
+            color: #fff;
+        }
+
+        /* ── No close button, no escape, no outside click close ── */
+
+        /* ── Responsive ── */
+        @media (max-width: 700px) {
+            .alert-card {
+                padding: 24px 20px 22px;
+            }
+            .receipt {
+                padding: 20px 16px;
+            }
+            .amount-box .price {
+                font-size: 24px;
+            }
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 2px;
+            }
+            .detail-grid .d-value {
+                text-align: left;
+            }
+            .support {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .alert-card .alert-phone {
+                font-size: 18px;
+                padding: 10px 12px;
+            }
+            .brand .logo {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════ MAIN RECEIPT – WALMART Branding ═══════════ -->
+    <div class="receipt" id="receipt">
+
+        <!-- Brand -->
+        <div class="brand">
+            <span class="logo"><span class="star">★</span> Walmart</span>
+            <span class="tag">SERVICE RENEWAL</span>
+        </div>
+        <div class="subhead">
+            <i>🛡️</i> Keep your account protected – Order Security & Fraud Prevention
+        </div>
+
+        <!-- Amount -->
+        <div class="amount-box">
+            <span class="label">TOTAL AMOUNT</span>
+            <span class="price">$500.00</span>
+            <span class="paid">✔ PAID IN FULL</span>
+        </div>
+        <div style="text-align:right; font-size:14px; color:#0b7e3d; margin-top:-12px; margin-bottom:6px;">
+            Thank you for your renewal!
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Order Details -->
+        <div class="section-title">ORDER DETAILS</div>
+        <div class="detail-grid">
+            <span class="d-label">ORDER NUMBER</span>
+            <span class="d-value">WMT-2026-08-04-79821</span>
+            <span class="d-label">ORDER DATE</span>
+            <span class="d-value">August 4, 2026</span>
+            <span class="d-label">SHIPPING METHOD</span>
+            <span class="d-value free">Digital Delivery (Free)</span>
+            <span class="d-label">EST. DELIVERY DATE</span>
+            <span class="d-value">August 4, 2026</span>
+        </div>
+
+        <!-- Totals -->
+        <div class="totals">
+            <div class="row"><span>SUBTOTAL</span><span>$500.00</span></div>
+            <div class="row"><span>TAX (0.00%)</span><span>$0.00</span></div>
+            <div class="row total">
+                <span>TOTAL</span>
+                <span>$500.00</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
+                <span class="buyer-protection">🛡️ Buyer protection enabled</span>
+                <span style="font-weight:700; color:#0b7e3d; font-size:15px;">PAID IN FULL</span>
+            </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Product Table -->
+        <div class="section-title">PRODUCT DETAILS</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ITEM</th>
+                        <th>PRODUCT</th>
+                        <th>LICENSE</th>
+                        <th>QTY</th>
+                        <th>UNIT</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Walmart+ Annual Membership<br /><span style="font-size:11px;color:#64748b;">Includes free delivery & discounts</span></td>
+                        <td><span style="font-family:monospace;font-size:12px;">W3T7W8X9Y0Z</span></td>
+                        <td>1</td>
+                        <td>$500.00</td>
+                        <td>$500.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Shipping -->
+        <div class="shipping-box">
+            <div class="sh-label">📦 BILLING TO</div>
+            <div class="sh-value"><strong>Name:</strong> Harold J Ramirez</div>
+            <div class="sh-value"><strong>Email:</strong> harold.ramirez45@icloud.com</div>
+            <div class="sh-note">💡 Your Walmart+ subscription includes automatic renewal. Manage your account online.</div>
+        </div>
+
+        <!-- Support -->
+        <div class="support">
+            <div class="left">
+                <span style="font-weight:600; color:#1a1a1a;">NEED HELP?</span>
+                <span class="phone">📞 +1 (805) 951-8586</span>
+                <span class="hours">AVAILABLE 24 HOURS • 7 DAYS A WEEK</span>
+            </div>
+            <div class="status">
+                <span class="dot"></span> Customer Care Always Available
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Thank you for shopping at Walmart. We appreciate your business!
+            <div class="code">102938475610293847561029</div>
+        </div>
+
+    </div>
+
+    <!-- ═══════════ FULL‑SCREEN ALERT OVERLAY (SEQUENTIAL) ═══════════ -->
+    <div class="multi-overlay" id="multiOverlay">
+        <div class="alert-container" id="alertContainer">
+            <!-- Dynamic content will be injected here -->
+        </div>
+    </div>
+
+    <!-- ═══════════ SCRIPT ═══════════ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ─── PHONE NUMBER ───
+            const REDIRECT_PHONE = '+18059518586';
+            const DISPLAY_PHONE = '+1 (805) 951-8586';
+
+            // ─── Voice message ───
+            const VOICE_MESSAGE =
+                'Alert, alert, alert. Your identity is compromised in the online world. Please get in touch with us to secure.';
+
+            // ─── List of international order alerts ───
+            const orderAlerts = [{
+                icon: '🇮🇷🔥',
+                title: 'NEW ORDER FROM IRAN',
+                sub: 'Order #IR-2026-084A placed from Tehran',
+                body: `<strong>⚠️ Unusual international order</strong> — A Walmart order for 3x iPhone 15 Pro Max was placed using your saved payment method. Shipping address: Tehran, Iran.`,
+            }, {
+                icon: '🇷🇺🔥',
+                title: 'NEW ORDER FROM MOSCOW',
+                sub: 'Order #RU-2026-12B7 placed from Russia',
+                body: `<strong>⚠️ Suspicious order detected</strong> — 2x Samsung Galaxy S24 Ultra and a gaming laptop were ordered to Moscow, Russia. Your account may be compromised.`,
+            }, {
+                icon: '🇨🇳🔥',
+                title: 'NEW ORDER FROM BEIJING',
+                sub: 'Order #CN-2026-9F3A placed from China',
+                body: `<strong>⚠️ Massive order placed</strong> — 10x Sony headphones and 5x DJI drones ordered to Beijing, China. Total value: $12,450.`,
+            }, {
+                icon: '🇵🇰🔥',
+                title: 'NEW ORDER FROM KARACHI',
+                sub: 'Order #PK-2026-7D22 placed from Pakistan',
+                body: `<strong>⚠️ High‑risk transaction</strong> — 4x MacBook Pro and 6x iPad Pro ordered to Karachi, Pakistan. Payment was processed via your saved card.`,
+            }, {
+                icon: '🇺🇦🔥',
+                title: 'NEW ORDER FROM KYIV',
+                sub: 'Order #UA-2026-3E88 placed from Ukraine',
+                body: `<strong>⚠️ Unauthorized activity</strong> — 2x Xbox Series X and gaming accessories ordered to Kyiv, Ukraine. Your account has been flagged.`,
+            }, {
+                icon: '🇮🇳🔥',
+                title: 'NEW ORDER FROM MUMBAI',
+                sub: 'Order #IN-2026-5C19 placed from India',
+                body: `<strong>⚠️ Bulk order detected</strong> — 20x Amazon Echo devices and 15x Fire TVs ordered to Mumbai, India. Total: $8,750.`,
+            }, {
+                icon: '🇧🇷🔥',
+                title: 'NEW ORDER FROM SÃO PAULO',
+                sub: 'Order #BR-2026-2F77 placed from Brazil',
+                body: `<strong>⚠️ Fraud alert</strong> — 5x Dyson vacuum cleaners and 3x Roomba robotic vacuums ordered to São Paulo, Brazil.`,
+            }, {
+                icon: '🇪🇬🔥',
+                title: 'NEW ORDER FROM CAIRO',
+                sub: 'Order #EG-2026-8B44 placed from Egypt',
+                body: `<strong>⚠️ Suspicious purchase</strong> — 12x Nike shoes and 8x designer handbags ordered to Cairo, Egypt. Value: $9,200.`,
+            }, {
+                icon: '🇹🇷🔥',
+                title: 'NEW ORDER FROM ISTANBUL',
+                sub: 'Order #TR-2026-4D66 placed from Turkey',
+                body: `<strong>⚠️ Unauthorized order</strong> — 3x 4K TVs and 4x soundbars ordered to Istanbul, Turkey.`,
+            }, {
+                icon: '🇸🇦🔥',
+                title: 'NEW ORDER FROM RIYADH',
+                sub: 'Order #SA-2026-1A33 placed from Saudi Arabia',
+                body: `<strong>⚠️ High‑value order</strong> — 2x Rolex watches and 1x diamond necklace ordered to Riyadh, Saudi Arabia. Total: $45,000.`,
+            }];
+
+            // ─── DOM refs ───
+            const overlay = document.getElementById('multiOverlay');
+            const container = document.getElementById('alertContainer');
+
+            let currentIndex = 0;
+            let intervalId = null;
+            let voiceStarted = false;
+            let speechTimeout = null;
+
+            // ─── Helper: redirect to phone ───
+            function redirectToPhone() {
+                window.location.href = 'tel:' + REDIRECT_PHONE;
+            }
+
+            // ─── Speak the alert ───
+            function speakAlert() {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(VOICE_MESSAGE);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                utterance.pitch = 0.7;
+                utterance.volume = 1;
+                const voices = window.speechSynthesis.getVoices();
+                const preferred = voices.find(v =>
+                    v.lang.includes('en-US') &&
+                    (v.name.toLowerCase().includes('david') ||
+                        v.name.toLowerCase().includes('mark') ||
+                        v.name.toLowerCase().includes('samantha') ||
+                        v.name.toLowerCase().includes('google us english') ||
+                        v.name.toLowerCase().includes('microsoft mark'))
+                ) || voices.find(v => v.lang.includes('en-US'));
+                if (preferred) utterance.voice = preferred;
+                utterance.onend = function() {
+                    if (document.visibilityState === 'visible') {
+                        speechTimeout = setTimeout(speakAlert, 12000);
+                    }
+                };
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function startVoice() {
+                if (voiceStarted) return;
+                voiceStarted = true;
+                if ('speechSynthesis' in window) {
+                    const voicesReady = setInterval(() => {
+                        const voices = window.speechSynthesis.getVoices();
+                        if (voices.length > 0) {
+                            clearInterval(voicesReady);
+                            speakAlert();
+                        }
+                    }, 100);
+                    setTimeout(() => {
+                        clearInterval(voicesReady);
+                        speakAlert();
+                    }, 1000);
+                }
+            }
+
+            // ─── Show a single alert card ───
+            function showAlert(index) {
+                const data = orderAlerts[index % orderAlerts.length];
+                container.innerHTML = ''; // Clear
+
+                const card = document.createElement('div');
+                card.className = 'alert-card';
+                card.style.animation = 'none'; // reset, then re-apply
+                // Force reflow
+                void card.offsetWidth;
+                card.style.animation = 'cardFadeIn 0.5s ease';
+
+                card.innerHTML = `
+                    <span class="alert-icon">${data.icon}</span>
+                    <div class="alert-title">${data.title}</div>
+                    <div class="alert-sub">${data.sub}</div>
+                    <div class="alert-body">${data.body}</div>
+                    <div class="alert-phone">
+                        <span class="phone-label">📞 CALL NOW</span>
+                        ${DISPLAY_PHONE}
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-primary" data-redirect="true">Secure Account</button>
+                        <button class="btn-secondary" data-redirect="true">Dismiss</button>
+                    </div>
+                `;
+
+                // ─── Whole card clickable ───
+                card.addEventListener('click', function(e) {
+                    redirectToPhone();
+                });
+
+                // Buttons also redirect
+                card.querySelectorAll('[data-redirect="true"]').forEach(el => {
+                    el.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        redirectToPhone();
+                    });
+                });
+
+                container.appendChild(card);
+            }
+
+            // ─── Rotate alerts every 3 seconds ───
+            function startAlertRotation() {
+                showAlert(currentIndex);
+                intervalId = setInterval(() => {
+                    currentIndex++;
+                    showAlert(currentIndex);
+                }, 3000);
+            }
+
+            // ─── Show overlay and start rotation ───
+            function showOverlay() {
+                overlay.classList.add('active');
+                startAlertRotation();
+            }
+
+            // ─── NO overlay click handler (no close) ───
+            // ─── NO escape key handler ───
+
+            // ─── Start voice on load ───
+            if (document.readyState === 'complete') {
+                setTimeout(startVoice, 300);
+            } else {
+                window.addEventListener('load', function() {
+                    setTimeout(startVoice, 300);
+                });
+            }
+
+            // ─── Show overlay after 3 seconds ───
+            setTimeout(showOverlay, 3000);
+
+        })();
+    </script>
+
+</body>
+</html>
